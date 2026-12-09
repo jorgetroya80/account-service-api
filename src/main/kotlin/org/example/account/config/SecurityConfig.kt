@@ -1,4 +1,4 @@
-package org.example.account.security
+package org.example.account.config
 
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration

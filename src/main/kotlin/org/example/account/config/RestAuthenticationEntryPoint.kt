@@ -1,4 +1,4 @@
-package org.example.account.security
+package org.example.account.config
 
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse

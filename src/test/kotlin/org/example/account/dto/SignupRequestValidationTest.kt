@@ -1,4 +1,6 @@
-package org.example.account.auth
+package org.example.account.dto
+
+import org.example.account.dto.SignupRequest
 
 import jakarta.validation.Validation
 import jakarta.validation.Validator

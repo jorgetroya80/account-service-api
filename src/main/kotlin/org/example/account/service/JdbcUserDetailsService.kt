@@ -1,5 +1,6 @@
-package org.example.account.auth
+package org.example.account.service
 
+import org.example.account.repository.UserRepository
 import org.springframework.security.core.userdetails.User
 import org.springframework.security.core.userdetails.UserDetails
 import org.springframework.security.core.userdetails.UserDetailsService

@@ -1,4 +1,4 @@
-package org.example.account.auth
+package org.example.account.dto
 
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern

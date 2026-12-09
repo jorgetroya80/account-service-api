@@ -1,4 +1,4 @@
-package org.example.account.security
+package org.example.account.config
 
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource

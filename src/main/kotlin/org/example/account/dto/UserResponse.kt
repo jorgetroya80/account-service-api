@@ -1,4 +1,4 @@
-package org.example.account.auth
+package org.example.account.dto
 
 data class UserResponse(
     val id: Long,

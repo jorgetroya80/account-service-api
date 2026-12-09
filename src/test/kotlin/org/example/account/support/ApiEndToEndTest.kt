@@ -1,4 +1,4 @@
-package org.example.account
+package org.example.account.support
 
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
@@ -13,7 +13,10 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.Base64
 
-
+/**
+ * Base for end-to-end tests. Runs against the real H2 file database and
+ * clears the `users` table before each test so runs stay independent.
+ */
 @SpringBootTest(webEnvironment = RANDOM_PORT)
 abstract class ApiEndToEndTest {
 
@@ -42,6 +45,13 @@ abstract class ApiEndToEndTest {
                 .build(),
         )
 
+    protected fun postChangePass(body: String, authorization: String?): HttpResponse<String> {
+        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port/api/auth/changepass"))
+            .header("Content-Type", "application/json")
+        if (authorization != null) builder.header("Authorization", authorization)
+        return send(builder.POST(HttpRequest.BodyPublishers.ofString(body)).build())
+    }
+
     protected fun get(path: String, authorization: String? = null): HttpResponse<String> {
         val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
         if (authorization != null) builder.header("Authorization", authorization)
@@ -53,19 +63,28 @@ abstract class ApiEndToEndTest {
     protected fun basic(login: String, password: String): String =
         "Basic " + Base64.getEncoder().encodeToString("$login:$password".toByteArray())
 
+    protected fun signupBody(
+        email: String,
+        password: String,
+        name: String = "John",
+        lastname: String = "Doe",
+    ): String =
+        """
+        {
+           "name": "$name",
+           "lastname": "$lastname",
+           "email": "$email",
+           "password": "$password"
+        }
+        """
+
     protected fun signupJohn(email: String = "JohnDoe@acme.com") =
-        postSignup(
-            """
-            {
-               "name": "John",
-               "lastname": "Doe",
-               "email": "$email",
-               "password": "secret"
-            }
-            """,
-        )
+        postSignup(signupBody(email, JOHN_PASSWORD))
 
     protected companion object {
         const val PAYMENT_PATH = "/api/empl/payment"
+
+        /** 12+ chars, not breached. Used as John's password in every fixture. */
+        const val JOHN_PASSWORD = "B3Fagws6zcBa"
     }
 }

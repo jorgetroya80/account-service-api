@@ -1,5 +1,6 @@
-package org.example.account.auth
+package org.example.account.repository
 
+import org.example.account.exception.UserExistException
 import org.springframework.dao.DuplicateKeyException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.core.RowMapper
@@ -38,6 +39,10 @@ class UserRepository(private val jdbc: JdbcTemplate) {
             rowMapper,
             email.lowercase(),
         ).firstOrNull()
+
+    fun updatePassword(id: Long, passwordHash: String) {
+        jdbc.update("UPDATE users SET password = ? WHERE id = ?", passwordHash, id)
+    }
 
     /** Returns generated id. Unique constraint on email guards races. */
     fun insert(name: String, lastname: String, email: String, passwordHash: String): Long =

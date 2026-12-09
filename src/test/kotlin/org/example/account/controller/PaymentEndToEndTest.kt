@@ -1,6 +1,6 @@
-package org.example.account.empl
+package org.example.account.controller
 
-import org.example.account.ApiEndToEndTest
+import org.example.account.support.ApiEndToEndTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
@@ -25,7 +25,7 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
     fun `correct credentials return the user in lowercase email`(login: String) {
         signupJohn("JohnDoe@acme.com")
 
-        val response = get(PAYMENT_PATH, basic(login, "secret"))
+        val response = get(PAYMENT_PATH, basic(login, JOHN_PASSWORD))
 
         assertEquals(200, response.statusCode())
         val body = parse(response.body())
@@ -41,7 +41,7 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
         val signupId = parse(signupJohn().body())["id"]
         assertNotNull(signupId)
 
-        val response = get(PAYMENT_PATH, basic("johndoe@acme.com", "secret"))
+        val response = get(PAYMENT_PATH, basic("johndoe@acme.com", JOHN_PASSWORD))
 
         assertEquals(200, response.statusCode())
         assertEquals(signupId, parse(response.body())["id"])
@@ -67,17 +67,17 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
     fun `unknown user returns 401`() {
         signupJohn()
 
-        assertUnauthorizedBody(get(PAYMENT_PATH, basic("nobody@acme.com", "secret")))
+        assertUnauthorizedBody(get(PAYMENT_PATH, basic("nobody@acme.com", JOHN_PASSWORD)))
     }
 
     @Test
     fun `payment response never contains password`() {
         signupJohn()
 
-        val response = get(PAYMENT_PATH, basic("johndoe@acme.com", "secret"))
+        val response = get(PAYMENT_PATH, basic("johndoe@acme.com", JOHN_PASSWORD))
 
         assertEquals(200, response.statusCode())
         assertFalse(response.body().contains("password"))
-        assertFalse(response.body().contains("secret"))
+        assertFalse(response.body().contains(JOHN_PASSWORD))
     }
 }
