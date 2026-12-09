@@ -4,13 +4,15 @@ import org.example.account.support.ApiEndToEndTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.net.http.HttpResponse
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 
+/** Authentication rules for `GET /api/empl/payment`. Payroll content is covered in PayrollRetrievalEndToEndTest. */
 class PaymentEndToEndTest : ApiEndToEndTest() {
 
-    private fun assertUnauthorizedBody(response: java.net.http.HttpResponse<String>) {
+    private fun assertUnauthorizedBody(response: HttpResponse<String>) {
         assertEquals(401, response.statusCode())
         val body = parse(response.body())
         assertNotNull(body["timestamp"])
@@ -20,31 +22,14 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
         assertEquals(PAYMENT_PATH, body["path"])
     }
 
-    @ParameterizedTest(name = "example 4/5 - login {0} with correct password returns user")
+    @ParameterizedTest(name = "login {0} with correct password is authenticated")
     @ValueSource(strings = ["johndoe@acme.com", "JohnDoe@acme.com", "JOHNDOE@ACME.COM"])
-    fun `correct credentials return the user in lowercase email`(login: String) {
+    fun `correct credentials are authenticated in any email case`(login: String) {
         signupJohn("JohnDoe@acme.com")
 
         val response = get(PAYMENT_PATH, basic(login, JOHN_PASSWORD))
 
         assertEquals(200, response.statusCode())
-        val body = parse(response.body())
-        assertEquals(setOf("id", "name", "lastname", "email"), body.keys)
-        assertNotNull(body["id"])
-        assertEquals("John", body["name"])
-        assertEquals("Doe", body["lastname"])
-        assertEquals("johndoe@acme.com", body["email"])
-    }
-
-    @Test
-    fun `returned id matches the id assigned at signup`() {
-        val signupId = parse(signupJohn().body())["id"]
-        assertNotNull(signupId)
-
-        val response = get(PAYMENT_PATH, basic("johndoe@acme.com", JOHN_PASSWORD))
-
-        assertEquals(200, response.statusCode())
-        assertEquals(signupId, parse(response.body())["id"])
     }
 
     @Test
@@ -71,7 +56,7 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
     }
 
     @Test
-    fun `payment response never contains password`() {
+    fun `response never contains password`() {
         signupJohn()
 
         val response = get(PAYMENT_PATH, basic("johndoe@acme.com", JOHN_PASSWORD))

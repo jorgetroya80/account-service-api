@@ -29,10 +29,31 @@ abstract class ApiEndToEndTest {
     protected val client: HttpClient = HttpClient.newHttpClient()
     protected val json = JsonMapper.builder().build()
 
+    /** payrolls first: it references users via foreign key. */
     @BeforeEach
     fun clearUsers() {
+        jdbc.update("DELETE FROM payrolls")
         jdbc.update("DELETE FROM users")
     }
+
+    protected fun payrollCount(): Int =
+        jdbc.queryForObject("SELECT COUNT(*) FROM payrolls", Int::class.java)!!
+
+    protected fun postPayments(body: String): HttpResponse<String> =
+        send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/acct/payments"))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build(),
+        )
+
+    protected fun putPayments(body: String): HttpResponse<String> =
+        send(
+            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/acct/payments"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(body))
+                .build(),
+        )
 
     protected fun send(request: HttpRequest): HttpResponse<String> =
         client.send(request, HttpResponse.BodyHandlers.ofString())

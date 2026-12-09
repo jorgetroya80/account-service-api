@@ -3,7 +3,6 @@ package org.example.account.service
 import org.example.account.exception.BadRequestException
 import org.springframework.stereotype.Component
 
-/** Rules applied to every new password: signup and changepass. */
 @Component
 class PasswordPolicy(private val breached: BreachedPasswords) {
 

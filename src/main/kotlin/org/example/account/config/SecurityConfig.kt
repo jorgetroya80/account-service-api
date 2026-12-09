@@ -1,6 +1,7 @@
 package org.example.account.config
 
 import org.springframework.context.annotation.Bean
+import org.springframework.http.HttpMethod
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
@@ -36,6 +37,8 @@ class SecurityConfig {
             }
             authorizeHttpRequests {
                 authorize("/api/auth/signup", permitAll)
+                authorize(HttpMethod.POST, "/api/acct/payments", permitAll)
+                authorize(HttpMethod.PUT, "/api/acct/payments", permitAll)
                 authorize("/error", permitAll)
                 authorize(anyRequest, authenticated)
             }

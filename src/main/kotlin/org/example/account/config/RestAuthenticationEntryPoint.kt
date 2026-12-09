@@ -8,11 +8,6 @@ import org.springframework.security.web.AuthenticationEntryPoint
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
 
-/**
- * Answers every failed authentication with 401 and an empty message.
- * Writes the body directly: Boot drops an empty `sendError` message,
- * and the contract requires `"message": ""`.
- */
 class RestAuthenticationEntryPoint : AuthenticationEntryPoint {
 
     private val json = JsonMapper.builder().build()
