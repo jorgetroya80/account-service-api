@@ -1,0 +1,20 @@
+package org.example.account.auth
+
+import org.springframework.security.core.userdetails.User
+import org.springframework.security.core.userdetails.UserDetails
+import org.springframework.security.core.userdetails.UserDetailsService
+import org.springframework.security.core.userdetails.UsernameNotFoundException
+import org.springframework.stereotype.Service
+
+@Service
+class JdbcUserDetailsService(private val users: UserRepository) : UserDetailsService {
+
+    override fun loadUserByUsername(username: String): UserDetails {
+        val stored = users.findByEmail(username)
+            ?: throw UsernameNotFoundException("User not found")
+        return User.withUsername(stored.email)
+            .password(stored.passwordHash)
+            .authorities("ROLE_USER")
+            .build()
+    }
+}
