@@ -100,11 +100,9 @@ class LoginAttemptServiceTest {
     }
 
     @Test
-    fun `missing login records Anonymous LOGIN_FAILED`() {
+    fun `missing login records no event`() {
         attempts.failed(null, "/api/empl/payment")
 
-        val row = jdbc.queryForMap("SELECT action, subject FROM security_events")
-        assertEquals("LOGIN_FAILED", row["ACTION"])
-        assertEquals("Anonymous", row["SUBJECT"])
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM security_events", Int::class.java))
     }
 }

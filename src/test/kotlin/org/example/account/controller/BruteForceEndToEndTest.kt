@@ -50,22 +50,21 @@ class BruteForceEndToEndTest : ApiEndToEndTest() {
     }
 
     @Test
-    fun `request without credentials records LOGIN_FAILED with Anonymous subject`() {
+    fun `request without credentials gets 401 and records no event`() {
         clearEvents()
 
         assertEquals(401, get(path).statusCode())
 
-        assertEquals("Anonymous", events().single()["SUBJECT"])
-        assertEquals("LOGIN_FAILED", events().single()["ACTION"])
+        assertEquals(0, events().size)
     }
 
     @Test
-    fun `undecodable Authorization header records LOGIN_FAILED with Anonymous subject`() {
+    fun `undecodable Authorization header gets 401 and records no event`() {
         clearEvents()
 
         assertEquals(401, get(path, "Basic !!!").statusCode())
 
-        assertEquals("Anonymous", events().single()["SUBJECT"])
+        assertEquals(0, events().size)
     }
 
     @Test
