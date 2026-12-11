@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController
 @RestController
 class SecurityEventsController(private val events: SecurityEventService) {
 
-    @GetMapping("/api/security/events")
+    @GetMapping("/api/security/events", "/api/security/events/")
     fun list(): List<SecurityEventResponse> =
         events.list().map {
             SecurityEventResponse(it.id, it.date.toString(), it.action, it.subject, it.target, it.path)

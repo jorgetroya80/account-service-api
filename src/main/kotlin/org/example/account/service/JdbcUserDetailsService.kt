@@ -19,7 +19,6 @@ class JdbcUserDetailsService(
             ?: throw UsernameNotFoundException("User not found")
         return User.withUsername(stored.email)
             .password(stored.passwordHash)
-            .accountLocked(stored.locked)
             .authorities(*roles.roleNamesOf(stored.id).toTypedArray())
             .accountLocked(stored.locked)
             .build()

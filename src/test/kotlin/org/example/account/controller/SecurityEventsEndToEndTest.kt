@@ -67,6 +67,11 @@ class SecurityEventsEndToEndTest : ApiEndToEndTest() {
     }
 
     @Test
+    fun `auditor gets events with a trailing slash`() {
+        assertEquals(200, get("/api/security/events/", auditorAuth).statusCode())
+    }
+
+    @Test
     fun `no events returns an empty JSON array`() {
         val response = get(path, auditorAuth)
 

@@ -50,7 +50,7 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
     private fun roleId(name: String): Long = assertNotNull(roles.idByName(name))
 
     private fun call(method: String, path: String, authorization: String?): Int {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$localPort$path"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$localPort$path"))
             .header("Content-Type", "application/json")
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.method(method, HttpRequest.BodyPublishers.ofString("{}")).build()).statusCode()

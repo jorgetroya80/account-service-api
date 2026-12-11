@@ -31,7 +31,7 @@ abstract class ApiEndToEndTest {
     @Autowired
     protected lateinit var roles: RoleRepository
 
-    protected val client: HttpClient = HttpClient.newHttpClient()
+    protected val client: HttpClient = TlsTestClient.httpClient()
     protected val json = JsonMapper.builder().build()
 
     /** payrolls first: it references users via foreign key. */
@@ -46,7 +46,7 @@ abstract class ApiEndToEndTest {
 
     protected fun postPayments(body: String, authorization: String = accountantAuth()): HttpResponse<String> =
         send(
-            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/acct/payments"))
+            HttpRequest.newBuilder(URI.create("https://localhost:$port/api/acct/payments"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", authorization)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
@@ -55,7 +55,7 @@ abstract class ApiEndToEndTest {
 
     protected fun putPayments(body: String, authorization: String = accountantAuth()): HttpResponse<String> =
         send(
-            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/acct/payments"))
+            HttpRequest.newBuilder(URI.create("https://localhost:$port/api/acct/payments"))
                 .header("Content-Type", "application/json")
                 .header("Authorization", authorization)
                 .PUT(HttpRequest.BodyPublishers.ofString(body))
@@ -90,41 +90,41 @@ abstract class ApiEndToEndTest {
 
     protected fun postSignup(body: String): HttpResponse<String> =
         send(
-            HttpRequest.newBuilder(URI.create("http://localhost:$port/api/auth/signup"))
+            HttpRequest.newBuilder(URI.create("https://localhost:$port/api/auth/signup"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build(),
         )
 
     protected fun postChangePass(body: String, authorization: String?): HttpResponse<String> {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port/api/auth/changepass"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$port/api/auth/changepass"))
             .header("Content-Type", "application/json")
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.POST(HttpRequest.BodyPublishers.ofString(body)).build())
     }
 
     protected fun post(path: String, body: String, authorization: String? = null): HttpResponse<String> {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$port$path"))
             .header("Content-Type", "application/json")
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.POST(HttpRequest.BodyPublishers.ofString(body)).build())
     }
 
     protected fun put(path: String, body: String, authorization: String? = null): HttpResponse<String> {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$port$path"))
             .header("Content-Type", "application/json")
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.PUT(HttpRequest.BodyPublishers.ofString(body)).build())
     }
 
     protected fun delete(path: String, authorization: String? = null): HttpResponse<String> {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$port$path"))
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.DELETE().build())
     }
 
     protected fun get(path: String, authorization: String? = null): HttpResponse<String> {
-        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+        val builder = HttpRequest.newBuilder(URI.create("https://localhost:$port$path"))
         if (authorization != null) builder.header("Authorization", authorization)
         return send(builder.GET().build())
     }
