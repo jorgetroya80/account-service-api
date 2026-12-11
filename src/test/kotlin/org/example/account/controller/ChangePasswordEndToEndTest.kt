@@ -31,7 +31,7 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `example 3 - change returns 200 with email and status`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postChangePass(changeBody(newPassword), authJohn())
 
@@ -47,7 +47,7 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `old password stops working and new password works after change`() {
-        signupJohn()
+        signupJohnAsUser()
         postChangePass(changeBody(newPassword), authJohn())
 
         assertEquals(401, get(PAYMENT_PATH, authJohn()).statusCode())
@@ -56,18 +56,20 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `new password is stored as BCrypt hash matching the new password`() {
-        signupJohn()
+        signupJohnAsUser()
 
         postChangePass(changeBody(newPassword), authJohn())
 
-        val stored = jdbc.queryForObject("SELECT password FROM users", String::class.java)!!
+        val stored = jdbc.queryForObject(
+            "SELECT password FROM users WHERE email = ?", String::class.java, "johndoe@acme.com",
+        )!!
         assertFalse(stored == newPassword)
         assertTrue(BCryptPasswordEncoder().matches(newPassword, stored))
     }
 
     @Test
     fun `example 4 - same password returns 400 must be different`() {
-        signupJohn()
+        signupJohnAsUser()
         postChangePass(changeBody(newPassword), authJohn())
 
         val response = postChangePass(changeBody(newPassword), basic("johndoe@acme.com", newPassword))
@@ -77,7 +79,7 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `new password shorter than 12 chars returns 400 length message`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postChangePass(changeBody("secret"), authJohn())
 
@@ -86,7 +88,7 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `breached new password returns 400 breached message`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postChangePass(changeBody("PasswordForJune"), authJohn())
 
@@ -95,21 +97,21 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `blank new_password returns 400`() {
-        signupJohn()
+        signupJohnAsUser()
 
         assertBadRequest(postChangePass(changeBody(""), authJohn()), null)
     }
 
     @Test
     fun `missing new_password returns 400`() {
-        signupJohn()
+        signupJohnAsUser()
 
         assertBadRequest(postChangePass(changeBody(null), authJohn()), null)
     }
 
     @Test
     fun `wrong current password returns 401 and changes nothing`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postChangePass(changeBody(newPassword), basic("johndoe@acme.com", "no_secret"))
 
@@ -119,14 +121,14 @@ class ChangePasswordEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `anonymous request returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         assertEquals(401, postChangePass(changeBody(newPassword), null).statusCode())
     }
 
     @Test
     fun `change response never contains password`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postChangePass(changeBody(newPassword), authJohn())
 

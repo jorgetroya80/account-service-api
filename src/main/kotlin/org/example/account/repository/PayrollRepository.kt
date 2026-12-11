@@ -44,6 +44,10 @@ class PayrollRepository(private val jdbc: JdbcTemplate) {
             salaryCents, userId, year, month,
         )
 
+    fun deleteAllForUser(userId: Long) {
+        jdbc.update("DELETE FROM payrolls WHERE user_id = ?", userId)
+    }
+
     fun findAllByUserNewestFirst(userId: Long): List<StoredPayroll> =
         jdbc.query(
             "SELECT user_id, period_year, period_month, salary_cents FROM payrolls " +

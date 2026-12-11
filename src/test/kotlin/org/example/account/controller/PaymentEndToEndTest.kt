@@ -25,7 +25,7 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
     @ParameterizedTest(name = "login {0} with correct password is authenticated")
     @ValueSource(strings = ["johndoe@acme.com", "JohnDoe@acme.com", "JOHNDOE@ACME.COM"])
     fun `correct credentials are authenticated in any email case`(login: String) {
-        signupJohn("JohnDoe@acme.com")
+        signupJohnAsUser("JohnDoe@acme.com")
 
         val response = get(PAYMENT_PATH, basic(login, JOHN_PASSWORD))
 
@@ -34,7 +34,7 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `wrong password returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get(PAYMENT_PATH, basic("johndoe@acme.com", "no_secret"))
 
@@ -43,21 +43,21 @@ class PaymentEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `missing authorization header returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         assertUnauthorizedBody(get(PAYMENT_PATH))
     }
 
     @Test
     fun `unknown user returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         assertUnauthorizedBody(get(PAYMENT_PATH, basic("nobody@acme.com", JOHN_PASSWORD)))
     }
 
     @Test
     fun `response never contains password`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get(PAYMENT_PATH, basic("johndoe@acme.com", JOHN_PASSWORD))
 

@@ -40,6 +40,20 @@ class UserRepository(private val jdbc: JdbcTemplate) {
             email.lowercase(),
         ).firstOrNull()
 
+    /** All users, ascending by id. */
+    fun findAll(): List<StoredUser> =
+        jdbc.query(
+            "SELECT id, name, lastname, email, password FROM users ORDER BY id",
+            rowMapper,
+        )
+
+    /** Removes the user; user_roles cascade. Payrolls must be removed first. */
+    fun delete(id: Long) {
+        jdbc.update("DELETE FROM users WHERE id = ?", id)
+    }
+
+    fun count(): Long = jdbc.queryForObject("SELECT COUNT(*) FROM users", Long::class.java)!!
+
     fun updatePassword(id: Long, passwordHash: String) {
         jdbc.update("UPDATE users SET password = ? WHERE id = ?", passwordHash, id)
     }

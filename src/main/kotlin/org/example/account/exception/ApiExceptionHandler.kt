@@ -19,20 +19,25 @@ class ApiExceptionHandler {
         val path: String,
     )
 
-    @ExceptionHandler(BadRequestException::class)
-    fun handleBadRequest(e: BadRequestException, request: HttpServletRequest): ResponseEntity<ErrorBody> =
-        badRequest(e.message ?: "", request)
+    @ExceptionHandler(ApiException::class)
+    fun handleApi(e: ApiException, request: HttpServletRequest): ResponseEntity<ErrorBody> =
+        error(e.status, e.error, e.message ?: "", request)
 
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun handleUnreadableBody(request: HttpServletRequest): ResponseEntity<ErrorBody> =
-        badRequest("Malformed request body!", request)
+        error(HttpStatus.BAD_REQUEST, HttpStatus.BAD_REQUEST.reasonPhrase, "Malformed request body!", request)
 
-    private fun badRequest(message: String, request: HttpServletRequest): ResponseEntity<ErrorBody> =
-        ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+    private fun error(
+        status: HttpStatus,
+        reason: String,
+        message: String,
+        request: HttpServletRequest,
+    ): ResponseEntity<ErrorBody> =
+        ResponseEntity.status(status).body(
             ErrorBody(
                 timestamp = Instant.now().toString(),
-                status = HttpStatus.BAD_REQUEST.value(),
-                error = HttpStatus.BAD_REQUEST.reasonPhrase,
+                status = status.value(),
+                error = reason,
                 message = message,
                 path = request.requestURI,
             ),

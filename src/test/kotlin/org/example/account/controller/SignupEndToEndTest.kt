@@ -32,7 +32,7 @@ class SignupEndToEndTest : ApiEndToEndTest() {
 
         assertEquals(200, response.statusCode())
         val body = parse(response.body())
-        assertEquals(setOf("id", "name", "lastname", "email"), body.keys)
+        assertEquals(setOf("id", "name", "lastname", "email", "roles"), body.keys)
         assertNotNull(body["id"])
         assertEquals("John", body["name"])
         assertEquals("Doe", body["lastname"])

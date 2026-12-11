@@ -42,12 +42,12 @@ class AccessControlEndToEndTest {
         assertEquals(401, response.statusCode())
     }
 
-    @ParameterizedTest(name = "anonymous {0} {1} is public (not 401 or 403)")
+    @ParameterizedTest(name = "anonymous {0} {1} is rejected with 401 (Accountant only)")
     @CsvSource(
         "POST, /api/acct/payments",
         "PUT, /api/acct/payments",
     )
-    fun `payment upload and correction are public`(method: String, path: String) {
+    fun `payment upload and correction require an Accountant`(method: String, path: String) {
         val request = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
             .header("Content-Type", "application/json")
             .method(method, HttpRequest.BodyPublishers.ofString("{}"))
@@ -55,8 +55,7 @@ class AccessControlEndToEndTest {
 
         val response = client.send(request, HttpResponse.BodyHandlers.discarding())
 
-        assertNotEquals(401, response.statusCode())
-        assertNotEquals(403, response.statusCode())
+        assertEquals(401, response.statusCode())
     }
 
     @ParameterizedTest(name = "anonymous {0} /api/auth/signup is rejected with 405")

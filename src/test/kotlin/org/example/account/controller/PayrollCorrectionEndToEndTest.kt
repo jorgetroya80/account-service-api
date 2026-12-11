@@ -25,7 +25,7 @@ class PayrollCorrectionEndToEndTest : ApiEndToEndTest() {
 
     /** Seeds johndoe 01-2021 = 123456 through the real POST endpoint. */
     private fun seedJohnJanuary() {
-        signupJohn()
+        signupJohnAsUser()
         assertEquals(
             200,
             postPayments("""[{"employee": "johndoe@acme.com", "period": "01-2021", "salary": 123456}]""").statusCode(),
@@ -126,14 +126,26 @@ class PayrollCorrectionEndToEndTest : ApiEndToEndTest() {
     }
 
     @Test
-    fun `correction is accepted without authentication`() {
+    fun `correction without authentication returns 401`() {
         seedJohnJanuary()
 
-        val response = putPayment(
+        val response = putPayments(
             """{"employee": "johndoe@acme.com", "period": "01-2021", "salary": 5}""",
+            authorization = "",
         )
 
-        assertNotEquals(401, response.statusCode())
-        assertEquals(200, response.statusCode())
+        assertEquals(401, response.statusCode())
+    }
+
+    @Test
+    fun `correction as a User returns 403`() {
+        seedJohnJanuary()
+
+        val response = putPayments(
+            """{"employee": "johndoe@acme.com", "period": "01-2021", "salary": 5}""",
+            authorization = basic("johndoe@acme.com", JOHN_PASSWORD),
+        )
+
+        assertEquals(403, response.statusCode())
     }
 }

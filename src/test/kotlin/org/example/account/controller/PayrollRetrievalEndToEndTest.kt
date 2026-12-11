@@ -11,7 +11,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
     private val path = "/api/empl/payment"
 
     private fun seedJohn(vararg periods: Pair<String, Long>) {
-        signupJohn()
+        signupJohnAsUser()
         periods.forEach { (period, salary) ->
             val response = postPayments(
                 """[{"employee": "johndoe@acme.com", "period": "$period", "salary": $salary}]""",
@@ -84,7 +84,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `no period and no payroll returns an empty array`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get(path, johnAuth())
 
@@ -104,7 +104,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `example 7 - period 13-2021 returns 400 in the error contract`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get("$path?period=13-2021", johnAuth())
 
@@ -114,7 +114,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `empty period value returns 400`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get("$path?period=", johnAuth())
 
@@ -146,7 +146,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `query without credentials returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get(path)
 
@@ -155,7 +155,7 @@ class PayrollRetrievalEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `period query without credentials returns 401`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = get("$path?period=01-2021")
 

@@ -30,7 +30,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `example 1 - valid batch is stored and answered with 200`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments(threeJohnPayments())
 
@@ -41,7 +41,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `example 2 - negative salary and wrong period return 400 with both messages and store nothing`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments(
             """
@@ -63,7 +63,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `example 3 - same employee and period twice in one request returns 400 and stores nothing`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments(
             """
@@ -81,7 +81,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `pair already stored returns 400 and the batch is not partially written`() {
-        signupJohn()
+        signupJohnAsUser()
         assertEquals(200, postPayments("""[{"employee": "johndoe@acme.com", "period": "01-2021", "salary": 1}]""").statusCode())
 
         val response = postPayments(
@@ -100,7 +100,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `unknown employee returns 400 and the valid items in the batch are not stored`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments(
             """
@@ -118,7 +118,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `employee email is matched case-insensitively`() {
-        signupJohn("JohnDoe@acme.com")
+        signupJohnAsUser("JohnDoe@acme.com")
 
         val response = postPayments(
             """[{"employee": "JOHNDOE@ACME.COM", "period": "01-2021", "salary": 1}]""",
@@ -130,7 +130,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `zero salary is accepted`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments("""[{"employee": "johndoe@acme.com", "period": "01-2021", "salary": 0}]""")
 
@@ -139,7 +139,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `missing fields return 400`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments(
             """[{"employee": "johndoe@acme.com", "period": "01-2021"}]""",
@@ -152,7 +152,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `blank employee returns 400`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments("""[{"employee": " ", "period": "01-2021", "salary": 1}]""")
 
@@ -170,7 +170,7 @@ class PayrollUploadEndToEndTest : ApiEndToEndTest() {
 
     @Test
     fun `non-numeric salary returns 400 in the error contract`() {
-        signupJohn()
+        signupJohnAsUser()
 
         val response = postPayments("""[{"employee": "johndoe@acme.com", "period": "01-2021", "salary": "abc"}]""")
 
