@@ -8,12 +8,12 @@ import org.example.account.repository.RoleRepository
 import org.example.account.repository.UserRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
-import kotlin.text.contains
 
 @Service
 class RoleService(
     private val users: UserRepository,
     private val roles: RoleRepository,
+    private val events: SecurityEventService,
 ) {
 
     /**
@@ -30,19 +30,20 @@ class RoleService(
 
         when (operation) {
             RoleOperation.GRANT -> {
-                val addsAdminToBusinessUser = target == ADMINISTRATOR && held.any { it in BUSINESS }
-                val addsBusinessRoleToAdmin = target in BUSINESS && ADMINISTRATOR in held
-
-                if (addsAdminToBusinessUser || addsBusinessRoleToAdmin) throw mixed()
                 if (target == ADMINISTRATOR) throw BadRequestException("Can't grant ADMINISTRATOR role!")
+                if (target in BUSINESS && ADMINISTRATOR in held) throw mixed()
 
-                roles.grant(user.id, roleId)
+                if (target !in held) {
+                    roles.grant(user.id, roleId)
+                    events.record(SecurityAction.GRANT_ROLE, "Grant role $roleName to ${user.email}")
+                }
             }
             RoleOperation.REMOVE -> {
                 if (target == ADMINISTRATOR) throw BadRequestException("Can't remove ADMINISTRATOR role!")
                 if (target !in held) throw BadRequestException("The user does not have a role!")
                 if (held.size == 1) throw BadRequestException("The user must have at least one role!")
                 roles.revoke(user.id, roleId)
+                events.record(SecurityAction.REMOVE_ROLE, "Remove role $roleName from ${user.email}")
             }
         }
 
@@ -60,6 +61,6 @@ class RoleService(
     private companion object {
         const val ROLE_PREFIX = "ROLE_"
         const val ADMINISTRATOR = "ROLE_ADMINISTRATOR"
-        val BUSINESS = setOf("ROLE_USER", "ROLE_ACCOUNTANT")
+        val BUSINESS = setOf("ROLE_USER", "ROLE_ACCOUNTANT", "ROLE_AUDITOR")
     }
 }

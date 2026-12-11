@@ -1,8 +1,12 @@
 package org.example.account.config
 
+import org.example.account.service.SecurityAction
+import org.example.account.service.SecurityEventService
 import org.springframework.mock.web.MockHttpServletRequest
 import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.access.AccessDeniedException
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.verify
 import tools.jackson.databind.json.JsonMapper
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,12 +16,20 @@ import kotlin.test.assertTrue
 class RestAccessDeniedHandlerTest {
 
     private val json = JsonMapper.builder().build()
+    private val events = mock(SecurityEventService::class.java)
 
     private fun handle(uri: String): MockHttpServletResponse {
         val request = MockHttpServletRequest("GET", uri).apply { requestURI = uri }
         val response = MockHttpServletResponse()
-        RestAccessDeniedHandler().handle(request, response, AccessDeniedException("denied"))
+        RestAccessDeniedHandler(events).handle(request, response, AccessDeniedException("denied"))
         return response
+    }
+
+    @Test
+    fun `records ACCESS_DENIED with the request path as target and path`() {
+        handle("/api/admin/user")
+
+        verify(events).record(SecurityAction.ACCESS_DENIED, "/api/admin/user", path = "/api/admin/user")
     }
 
     @Test

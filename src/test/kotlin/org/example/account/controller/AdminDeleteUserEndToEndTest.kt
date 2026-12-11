@@ -112,4 +112,40 @@ class AdminDeleteUserEndToEndTest : ApiEndToEndTest() {
         assertEquals(403, delete("/api/admin/user/maryroe@acme.com", ivanAuth).statusCode())
         assertEquals(1, userCount("maryroe@acme.com"))
     }
+
+    private fun deleteEvents(): List<Map<String, Any?>> =
+        jdbc.queryForList("SELECT action, subject, target, path FROM security_events WHERE action = 'DELETE_USER' ORDER BY id")
+
+    @Test
+    fun `delete records DELETE_USER with admin subject, deleted email as target, and request path`() {
+        seed()
+        jdbc.update("DELETE FROM security_events")
+
+        assertEquals(200, delete("/api/admin/user/ivanivanov@acme.com", adminAuth).statusCode())
+
+        val event = deleteEvents().single()
+        assertEquals("johndoe@acme.com", event["SUBJECT"])
+        assertEquals("ivanivanov@acme.com", event["TARGET"])
+        assertEquals("/api/admin/user/ivanivanov@acme.com", event["PATH"])
+    }
+
+    @Test
+    fun `rejected self-delete records no DELETE_USER`() {
+        seed()
+        jdbc.update("DELETE FROM security_events")
+
+        assertEquals(400, delete("/api/admin/user/johndoe@acme.com", adminAuth).statusCode())
+
+        assertEquals(0, deleteEvents().size)
+    }
+
+    @Test
+    fun `unknown user records no DELETE_USER`() {
+        seed()
+        jdbc.update("DELETE FROM security_events")
+
+        assertEquals(404, delete("/api/admin/user/nobody@acme.com", adminAuth).statusCode())
+
+        assertEquals(0, deleteEvents().size)
+    }
 }

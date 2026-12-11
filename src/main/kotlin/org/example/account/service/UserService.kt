@@ -16,6 +16,7 @@ class UserService(
     private val roles: RoleRepository,
     private val passwordEncoder: PasswordEncoder,
     private val passwordPolicy: PasswordPolicy,
+    private val events: SecurityEventService,
     transactionManager: PlatformTransactionManager,
 ) {
 
@@ -38,6 +39,7 @@ class UserService(
                 val firstUser = users.count() == 0L
                 val id = users.insert(name, lastname, email, passwordHash)
                 roles.grant(id, roleId(if (firstUser) ADMINISTRATOR else USER))
+                events.record(SecurityAction.CREATE_USER, email.lowercase())
 
                 UserResponse(id, name, lastname, email, roles.roleNamesOf(id))
             }

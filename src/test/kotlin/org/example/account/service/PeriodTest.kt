@@ -8,12 +8,12 @@ class PeriodTest {
 
     @Test
     fun `parses mm-YYYY into year and month`() {
-        assertEquals(Period(year = 2021, month = 1), Period.parse("01-2021"))
+        assertEquals(Period.parse("01-2021"), Period(year = 2021, month = 1))
     }
 
     @Test
     fun `accepts December`() {
-        assertEquals(Period(year = 2021, month = 12), Period.parse("12-2021"))
+        assertEquals(Period.parse("12-2021"), Period(year = 2021, month = 12))
     }
 
     @Test

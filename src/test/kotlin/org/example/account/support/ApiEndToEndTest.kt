@@ -103,6 +103,13 @@ abstract class ApiEndToEndTest {
         return send(builder.POST(HttpRequest.BodyPublishers.ofString(body)).build())
     }
 
+    protected fun post(path: String, body: String, authorization: String? = null): HttpResponse<String> {
+        val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
+            .header("Content-Type", "application/json")
+        if (authorization != null) builder.header("Authorization", authorization)
+        return send(builder.POST(HttpRequest.BodyPublishers.ofString(body)).build())
+    }
+
     protected fun put(path: String, body: String, authorization: String? = null): HttpResponse<String> {
         val builder = HttpRequest.newBuilder(URI.create("http://localhost:$port$path"))
             .header("Content-Type", "application/json")

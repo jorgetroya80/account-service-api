@@ -110,4 +110,28 @@ class SchemaMigrationTest {
 
         assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM user_roles", Int::class.java))
     }
+
+    @Test
+    fun `legacy users get zero failed attempts and not locked`() {
+        users.insert("John", "Doe", "johndoe@acme.com", "hash")
+
+        runSchema()
+
+        val row = jdbc.queryForMap(
+            "SELECT failed_attempts, locked FROM users WHERE email = ?", "johndoe@acme.com",
+        )
+        assertEquals(0, (row["FAILED_ATTEMPTS"] as Number).toInt())
+        assertEquals(false, row["LOCKED"])
+    }
+
+    @Test
+    fun `ROLE_AUDITOR is seeded once across repeated runs`() {
+        runSchema()
+        runSchema()
+
+        assertEquals(
+            1,
+            jdbc.queryForObject("SELECT COUNT(*) FROM roles WHERE name = 'ROLE_AUDITOR'", Int::class.java),
+        )
+    }
 }

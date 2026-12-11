@@ -98,14 +98,30 @@ class AdminRoleEndToEndTest : ApiEndToEndTest() {
     }
 
     @Test
-    fun `grant ADMINISTRATOR to a business user returns 400 combine message`() {
+    fun `grant ADMINISTRATOR to a business user returns 400 Can't grant`() {
+        seed()
+
+        assertError(change("ivanivanov@acme.com", "ADMINISTRATOR", "GRANT"), 400, "Can't grant ADMINISTRATOR role!")
+    }
+
+    @Test
+    fun `grant USER to the administrator returns 400 combine message`() {
         seed()
 
         assertError(
-            change("ivanivanov@acme.com", "ADMINISTRATOR", "GRANT"),
+            change("johndoe@acme.com", "USER", "GRANT"),
             400,
             "The user cannot combine administrative and business roles!",
         )
+    }
+
+    @Test
+    fun `POST on role endpoint is denied by default for the administrator`() {
+        seed()
+
+        val response = post(path, """{"user": "ivanivanov@acme.com", "role": "ACCOUNTANT", "operation": "GRANT"}""", adminAuth)
+
+        assertEquals(403, response.statusCode())
     }
 
     @Test

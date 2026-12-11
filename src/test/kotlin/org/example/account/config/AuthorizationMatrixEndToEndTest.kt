@@ -31,6 +31,7 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
     private val adminEmail = "johndoe@acme.com"
     private val userEmail = "ivanivanov@acme.com"
     private val accountantEmail = "maryroe@acme.com"
+    private val auditorEmail = "audrey@acme.com"
 
     @BeforeEach
     fun seedFixtures() {
@@ -42,6 +43,8 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
         roles.grant(userId, roleId("ROLE_USER"))
         roles.grant(accountantId, roleId("ROLE_USER"))
         roles.grant(accountantId, roleId("ROLE_ACCOUNTANT"))
+        val auditorId = users.insert("Audrey", "Audit", auditorEmail, hash)
+        roles.grant(auditorId, roleId("ROLE_AUDITOR"))
     }
 
     private fun roleId(name: String): Long = assertNotNull(roles.idByName(name))
@@ -62,16 +65,18 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
         }
     }
 
-    @ParameterizedTest(name = "{0} {1} anonymous={2} user={3} accountant={4} admin={5}")
+    @ParameterizedTest(name = "{0} {1} anon={2} user={3} acct={4} admin={5} auditor={6}")
     @CsvSource(
-        "POST, /api/auth/signup,               true,  true,  true,  true",
-        "POST, /api/auth/changepass,           false, true,  true,  true",
-        "GET,  /api/empl/payment,              false, true,  true,  false",
-        "POST, /api/acct/payments,             false, false, true,  false",
-        "PUT,  /api/acct/payments,             false, false, true,  false",
-        "GET,  /api/admin/user,                false, false, false, true",
-        "DELETE, /api/admin/user/ivanivanov@acme.com, false, false, false, true",
-        "PUT,  /api/admin/user/role,           false, false, false, true",
+        "POST, /api/auth/signup,                      true,  true,  true,  true,  true",
+        "POST, /api/auth/changepass,                  false, true,  true,  true,  false",
+        "GET,  /api/empl/payment,                     false, true,  true,  false, false",
+        "POST, /api/acct/payments,                    false, false, true,  false, false",
+        "PUT,  /api/acct/payments,                    false, false, true,  false, false",
+        "GET,  /api/admin/user,                       false, false, false, true,  false",
+        "DELETE, /api/admin/user/ivanivanov@acme.com, false, false, false, true,  false",
+        "PUT,  /api/admin/user/role,                  false, false, false, true,  false",
+        "PUT,  /api/admin/user/access,                false, false, false, true,  false",
+        "GET,  /api/security/events,                  false, false, false, false, true",
     )
     fun `every table cell holds`(
         method: String,
@@ -80,11 +85,13 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
         user: Boolean,
         accountant: Boolean,
         admin: Boolean,
+        auditor: Boolean,
     ) {
         assertCell(anonymous, 401, call(method, path, null))
         assertCell(user, 403, call(method, path, basic(userEmail, JOHN_PASSWORD)))
         assertCell(accountant, 403, call(method, path, basic(accountantEmail, JOHN_PASSWORD)))
         assertCell(admin, 403, call(method, path, basic(adminEmail, JOHN_PASSWORD)))
+        assertCell(auditor, 403, call(method, path, basic(auditorEmail, JOHN_PASSWORD)))
     }
 
     @Test
@@ -92,6 +99,7 @@ class AuthorizationMatrixEndToEndTest : ApiEndToEndTest() {
         assertEquals(403, call("GET", "/api/unknown", basic(userEmail, JOHN_PASSWORD)))
         assertEquals(403, call("GET", "/api/unknown", basic(accountantEmail, JOHN_PASSWORD)))
         assertEquals(403, call("GET", "/api/unknown", basic(adminEmail, JOHN_PASSWORD)))
+        assertEquals(403, call("GET", "/api/unknown", basic(auditorEmail, JOHN_PASSWORD)))
     }
 
     @Test

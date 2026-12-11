@@ -14,6 +14,7 @@ class AdminUserService(
     private val users: UserRepository,
     private val roles: RoleRepository,
     private val payrolls: PayrollRepository,
+    private val events: SecurityEventService,
 ) {
 
     @Transactional
@@ -24,6 +25,7 @@ class AdminUserService(
         }
         payrolls.deleteAllForUser(user.id)
         users.delete(user.id)
+        events.record(SecurityAction.DELETE_USER, user.email)
         return user.email
     }
 

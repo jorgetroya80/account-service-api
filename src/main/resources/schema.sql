@@ -50,3 +50,18 @@ INSERT INTO user_roles (user_id, role_id)
 SELECT u.id, (SELECT id FROM roles WHERE name = 'ROLE_USER')
 FROM users u
 WHERE NOT EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = u.id);
+
+-- Stage 6: auditor role, login lock state, persistent security events.
+MERGE INTO roles (name) KEY (name) VALUES ('ROLE_AUDITOR');
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_attempts INT DEFAULT 0 NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locked BOOLEAN DEFAULT FALSE NOT NULL;
+
+CREATE TABLE IF NOT EXISTS security_events (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    event_date TIMESTAMP WITH TIME ZONE NOT NULL,
+    action VARCHAR(32) NOT NULL,
+    subject VARCHAR(255) NOT NULL,
+    target VARCHAR(512) NOT NULL,
+    path VARCHAR(255) NOT NULL
+);

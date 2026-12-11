@@ -56,11 +56,12 @@ class RoleRepositoryTest {
     }
 
     @Test
-    fun `startup seeds the three roles`() {
+    fun `startup seeds the four roles`() {
         assertNotNull(roles.idByName("ROLE_ADMINISTRATOR"))
         assertNotNull(roles.idByName("ROLE_ACCOUNTANT"))
         assertNotNull(roles.idByName("ROLE_USER"))
-        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM roles", Int::class.java))
+        assertNotNull(roles.idByName("ROLE_AUDITOR"))
+        assertEquals(4, jdbc.queryForObject("SELECT COUNT(*) FROM roles", Int::class.java))
     }
 
     @Test
@@ -69,7 +70,7 @@ class RoleRepositoryTest {
 
         ResourceDatabasePopulator(ClassPathResource("schema.sql")).execute(dataSource)
 
-        assertEquals(3, jdbc.queryForObject("SELECT COUNT(*) FROM roles", Int::class.java))
+        assertEquals(4, jdbc.queryForObject("SELECT COUNT(*) FROM roles", Int::class.java))
         assertEquals(listOf("ROLE_USER"), roles.roleNamesOf(johnId))
     }
 
